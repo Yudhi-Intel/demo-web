@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Inside Northstar | Company News</title>
+	<style>
+		* { box-sizing: border-box; }
+
+		:root {
+			color-scheme: light;
+			--ink: #171b52;
+			--blue: #4c5dca;
+			--sky: #58b8f5;
+			--muted: #666b7b;
+		}
+
+		html, body {
+			width: 100%;
+			min-height: 100%;
+			margin: 0;
+		}
+
+		body {
+			display: grid;
+			min-height: 100vh;
+			place-items: center;
+			overflow: auto;
+			background: #fff;
+			color: var(--ink);
+			font-family: "Segoe UI", Tahoma, sans-serif;
+		}
+
+		button { font: inherit; }
+
+		.news-screen {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			width: min(801px, 100vw);
+			aspect-ratio: 801 / 584;
+			overflow: hidden;
+			container-type: inline-size;
+			background: #fff;
+			border: 0;
+			border-radius: 14px;
+			box-shadow: none;
+		}
+
+		.masthead {
+			position: relative;
+			display: flex;
+			flex: 0 0 32%;
+			flex-direction: column;
+			justify-content: space-between;
+			padding: 3.1cqw 3cqw 2.8cqw;
+			overflow: hidden;
+			color: #fff;
+			background: linear-gradient(112deg, #4a59bd 0%, #4f83dc 52%, #59b8f5 100%);
+		}
+
+		.masthead-top, .masthead-bottom, .progress-wrap, .story-meta, .actions {
+			display: flex;
+			align-items: center;
+		}
+
+		.masthead-top {
+			z-index: 1;
+			justify-content: space-between;
+		}
+
+		.publication {
+			font-size: 1.35cqw;
+			font-weight: 700;
+			letter-spacing: .12em;
+			opacity: .9;
+		}
+
+		.top-story {
+			padding: .55cqw 1.25cqw;
+			border-radius: 4px;
+			background: #8bd1ff;
+			color: #182461;
+			font-size: 1.35cqw;
+			font-weight: 800;
+		}
+
+		.masthead-bottom {
+			z-index: 1;
+			justify-content: space-between;
+			gap: 2cqw;
+		}
+
+		.story-meta {
+			gap: .75cqw;
+			color: rgba(255,255,255,.92);
+			font-size: 1.9cqw;
+			white-space: nowrap;
+		}
+
+		.meta-dot { opacity: .7; }
+
+		.progress-wrap { gap: 1cqw; }
+
+		.story-count {
+			color: rgba(19, 42, 105, .78);
+			font-size: 1.55cqw;
+			white-space: nowrap;
+		}
+
+		.progress-list {
+			display: flex;
+			gap: .8cqw;
+		}
+
+		.progress-dot {
+			position: relative;
+			width: 4.5cqw;
+			height: .7cqw;
+			min-height: 4px;
+			padding: 0;
+			overflow: hidden;
+			border: 0;
+			border-radius: 99px;
+			background: rgba(255,255,255,.58);
+			cursor: pointer;
+		}
+
+		.progress-dot::before {
+			position: absolute;
+			inset: 0;
+			transform: scaleX(0);
+			transform-origin: left;
+			background: #5263d0;
+			content: "";
+		}
+
+		.progress-dot[aria-current="true"]::before {
+			animation: story-progress 8s linear forwards;
+		}
+
+		.is-paused .progress-dot[aria-current="true"]::before { animation-play-state: paused; }
+
+		@keyframes story-progress {
+			to { transform: scaleX(1); }
+		}
+
+		@keyframes story-arrive {
+			from { opacity: 0; transform: translateY(8px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.story-content.is-changing h1,
+		.story-content.is-changing .story-grid {
+			animation: story-arrive 380ms ease-out both;
+		}
+
+		.progress-dot:focus-visible, button:focus-visible, .close-button:focus-visible {
+			outline: 3px solid #f4c84a;
+			outline-offset: 3px;
+		}
+
+		.people-mark {
+			position: absolute;
+			top: 17%;
+			right: 6%;
+			width: 18%;
+			height: 65%;
+			color: rgba(139, 218, 255, .37);
+		}
+
+		.story-content {
+			display: flex;
+			flex: 1;
+			min-height: 0;
+			flex-direction: column;
+			padding: 2.9cqw 4.35cqw 3.2cqw;
+		}
+
+		h1 {
+			max-width: 100%;
+			margin: 0 0 1.65cqw;
+			color: #1b1b59;
+			font-size: 3.55cqw;
+			font-weight: 750;
+			line-height: 1.12;
+		}
+
+		.story-grid {
+			display: grid;
+			grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+			gap: 3.2cqw;
+			min-height: 0;
+		}
+
+		.summary {
+			margin: 0;
+			color: #292a35;
+			font-size: 2.65cqw;
+			line-height: 1.48;
+		}
+
+		.secondary {
+			margin: 1.45cqw 0 0;
+			color: #666671;
+			font-size: 2.35cqw;
+			line-height: 1.48;
+		}
+
+		.story-aside { min-width: 0; }
+
+		.quote {
+			margin: 0;
+			padding-left: 1.8cqw;
+			border-left: .65cqw solid #5ab9f5;
+			color: #1d2058;
+			font-size: 2.35cqw;
+			font-weight: 700;
+			line-height: 1.38;
+		}
+
+		.quote-byline {
+			display: block;
+			margin-top: .75cqw;
+			color: #6b6d79;
+			font-size: 1.8cqw;
+			font-weight: 400;
+		}
+
+		.story-stats {
+			display: flex;
+			gap: 3.2cqw;
+			margin-top: 2.2cqw;
+		}
+
+		.stat-value {
+			color: var(--blue);
+			font-size: 4.7cqw;
+			font-weight: 750;
+			line-height: 1;
+			white-space: nowrap;
+		}
+
+		.stat-label {
+			margin-top: .65cqw;
+			color: #555866;
+			font-size: 1.85cqw;
+			line-height: 1.3;
+		}
+
+		.actions {
+			gap: 1.5cqw;
+			margin-top: auto;
+			padding-top: 1.8cqw;
+		}
+
+		.read-button, .next-button {
+			display: inline-flex;
+			min-height: 6.7cqw;
+			align-items: center;
+			justify-content: center;
+			gap: 1.2cqw;
+			padding: 0 2.4cqw;
+			border: 2px solid var(--blue);
+			border-radius: 9px;
+			cursor: pointer;
+			font-size: 2.15cqw;
+			font-weight: 700;
+			transition: background .16s ease, color .16s ease, transform .16s ease;
+		}
+
+		.read-button {
+			background: var(--blue);
+			color: #fff;
+		}
+
+		.read-button:hover, .next-button:hover { transform: translateY(-1px); }
+		.read-button:hover { background: #3949b3; }
+
+		.next-button {
+			background: #fff;
+			color: var(--blue);
+		}
+
+		.next-button:hover { background: #f0f3ff; }
+
+		.button-icon { width: 2.4cqw; height: 2.4cqw; flex: none; }
+
+		.story-dialog {
+			position: absolute;
+			z-index: 5;
+			inset: 0;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			padding: 5cqw;
+			background: rgba(18, 24, 67, .56);
+		}
+
+		.story-dialog.is-open { display: flex; }
+
+		.dialog-panel {
+			position: relative;
+			width: 100%;
+			max-height: 100%;
+			overflow-y: auto;
+			padding: 4cqw 4.5cqw;
+			border-radius: 10px;
+			background: #fff;
+			box-shadow: 0 20px 55px rgba(10, 17, 55, .28);
+		}
+
+		.dialog-kicker {
+			margin: 0 4cqw 1cqw 0;
+			color: var(--blue);
+			font-size: 1.6cqw;
+			font-weight: 800;
+			letter-spacing: .1em;
+			text-transform: uppercase;
+		}
+
+		.dialog-title {
+			margin: 0 4cqw 1.5cqw 0;
+			color: var(--ink);
+			font-size: 3cqw;
+			line-height: 1.2;
+		}
+
+		.dialog-meta {
+			margin: 0 0 2cqw;
+			color: var(--muted);
+			font-size: 1.7cqw;
+		}
+
+		.dialog-body p {
+			margin: 0 0 1.5cqw;
+			color: #353744;
+			font-size: 1.95cqw;
+			line-height: 1.55;
+		}
+
+		.close-button {
+			position: absolute;
+			top: 1.4cqw;
+			right: 1.4cqw;
+			display: grid;
+			width: 3.5cqw;
+			aspect-ratio: 1;
+			place-items: center;
+			border: 0;
+			border-radius: 50%;
+			background: #edf1fb;
+			color: var(--ink);
+			cursor: pointer;
+			font-size: 2.3cqw;
+			line-height: 1;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+			.progress-dot[aria-current="true"]::before { animation: none; transform: scaleX(1); }
+			.story-content.is-changing h1, .story-content.is-changing .story-grid { animation: none; }
+		}
+	</style>
+</head>
+<body>
+	<main class="news-screen" aria-label="Inside Northstar company news">
+		<header class="masthead">
+			<div class="masthead-top">
+				<span class="publication">NORTHSTAR &nbsp; / &nbsp; INSIDE</span>
+				<span class="top-story">TOP STORY</span>
+			</div>
+			<svg class="people-mark" viewBox="0 0 120 100" fill="none" aria-hidden="true">
+				<circle cx="48" cy="24" r="17" stroke="currentColor" stroke-width="10" />
+				<path d="M10 88c2-20 15-31 38-31s36 11 38 31" stroke="currentColor" stroke-width="10" stroke-linecap="round" />
+				<circle cx="91" cy="30" r="13" stroke="currentColor" stroke-width="9" />
+				<path d="M89 57c15 1 24 10 27 25" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
+			</svg>
+			<div class="masthead-bottom">
+				<div class="story-meta">
+					<span id="category">Company news</span><span class="meta-dot">·</span>
+					<span id="published">2h ago</span><span class="meta-dot">·</span>
+					<span id="reading-time">3 min read</span>
+				</div>
+				<div class="progress-wrap">
+					<span class="story-count" id="story-count">Story 1 of 5</span>
+					<nav class="progress-list" id="progress-list" aria-label="Choose a story"></nav>
+				</div>
+			</div>
+		</header>
+
+		<section class="story-content" aria-live="polite">
+			<h1 id="story-title"></h1>
+			<div class="story-grid">
+				<div>
+					<p class="summary" id="story-summary"></p>
+					<p class="secondary" id="story-secondary"></p>
+				</div>
+				<aside class="story-aside">
+					<blockquote class="quote">
+						<span id="story-quote"></span>
+						<span class="quote-byline" id="quote-byline"></span>
+					</blockquote>
+					<div class="story-stats" id="story-stats"></div>
+				</aside>
+			</div>
+			<div class="actions">
+				<button class="read-button" id="read-button" type="button">
+					<svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" />
+						<path d="M7 8h10M7 12h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+					</svg>
+					Read full story
+				</button>
+				<button class="next-button" id="next-button" type="button" aria-label="Show next story">
+					Next story <span aria-hidden="true">&#8594;</span>
+				</button>
+			</div>
+		</section>
+
+		<div class="story-dialog" id="story-dialog" aria-hidden="true">
+			<section class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+				<button class="close-button" id="close-button" type="button" aria-label="Close story">&times;</button>
+				<p class="dialog-kicker" id="dialog-kicker"></p>
+				<h2 class="dialog-title" id="dialog-title"></h2>
+				<p class="dialog-meta" id="dialog-meta"></p>
+				<div class="dialog-body" id="dialog-body"></div>
+			</section>
+		</div>
+	</main>
+
+	<script>
+		const stories = [
+			{
+				category: "Company news",
+				published: "2h ago",
+				readingTime: "3 min read",
+				title: "Q4 All-Hands: Leadership shares 2027 priorities",
+				summary: "Leadership laid out three priorities for 2027 at Tuesday's all-hands, and asked every site to name one goal it will own by January.",
+				secondary: "The session also previewed the Innovation Week showcase and next year's site investment plans.",
+				quote: '"Every site owns a piece of 2027. Hillsboro is leading three of the five programs."',
+				byline: "Site General Manager",
+				stats: [{ value: "3", label: "company priorities" }, { value: "Dec 18", label: "follow-up Q&A" }],
+				paragraphs: [
+					"At Tuesday's fourth-quarter all-hands, leaders shared three company priorities for 2027: make work simpler for customers, invest in reliable operations, and create more room for teams to experiment. Each site will choose one measurable goal connected to those priorities by January 12.",
+					"The meeting also introduced the Innovation Week showcase, where teams will share small experiments and lessons learned. Site leaders will publish local plans before the end of the month, with a follow-up question-and-answer session scheduled for December 18.",
+					"Employees who could not join live can send questions to their site communications lead. A written recap and the presentation materials will be posted on the company hub."
+				]
+			},
+			{
+				category: "People & culture",
+				published: "Yesterday",
+				readingTime: "2 min read",
+				title: "Teams open nominations for the annual peer awards",
+				summary: "Nominations are open for colleagues whose thoughtful work made a difference for customers, teammates, or their community this year.",
+				secondary: "Every employee can nominate a peer, with submissions accepted through January 9.",
+				quote: '"The best recognition tells a specific story about the difference someone made."',
+				byline: "People Operations",
+				stats: [{ value: "4", label: "award categories" }, { value: "Jan 9", label: "nominations close" }],
+				paragraphs: [
+					"The annual peer awards are back, with nominations open through January 9. Employees can recognize a colleague in customer care, teamwork, innovation, or community impact.",
+					"A strong nomination includes a brief example: what the person did, who it helped, and why it mattered. A review group from across the business will select this year's recipients.",
+					"Winners will be announced during the February company meeting. The nomination form is available on the employee hub."
+				]
+			},
+			{
+				category: "Workplace update",
+				published: "2 days ago",
+				readingTime: "2 min read",
+				title: "Hillsboro site kicks off its energy-saving pilot",
+				summary: "A new facilities pilot will test practical ways to reduce energy use across the Hillsboro campus without disrupting daily work.",
+				secondary: "The first phase focuses on lighting schedules, equipment settings, and simple team habits.",
+				quote: '"Small, repeatable changes are where we can learn the most."',
+				byline: "Facilities Program Lead",
+				stats: [{ value: "12 wk", label: "pilot period" }, { value: "3", label: "buildings included" }],
+				paragraphs: [
+					"Facilities teams have started a twelve-week energy-saving pilot in three Hillsboro buildings. The first phase will review lighting schedules and equipment settings, then gather feedback from people who use each space.",
+					"The pilot is designed to test low-disruption changes before considering a broader rollout. Teams will share what worked, what did not, and the measured results at the end of the trial.",
+					"Employees can send suggestions to the site facilities channel or speak with their floor coordinator."
+				]
+			},
+			{
+				category: "Learning & growth",
+				published: "3 days ago",
+				readingTime: "3 min read",
+				title: "New learning sessions bring practical AI skills to every team",
+				summary: "A short series of hands-on sessions will help employees explore approved AI tools for everyday research, writing, and analysis.",
+				secondary: "Sessions start in January and include time to practice with real work examples.",
+				quote: '"Curiosity is welcome. Protecting customer and company data comes first."',
+				byline: "Digital Enablement Team",
+				stats: [{ value: "6", label: "live sessions" }, { value: "Jan 7", label: "first workshop" }],
+				paragraphs: [
+					"The Digital Enablement Team is launching a series of practical workshops on approved AI tools. The sessions will cover research, drafting, and analysis, with examples drawn from common day-to-day tasks.",
+					"Each workshop includes guided practice and a reminder of the company's data-handling requirements. Employees should use only approved tools and never enter confidential customer or company information into unapproved services.",
+					"Registration opens on the learning portal this week. Recordings and quick-reference materials will be available for colleagues who cannot attend live."
+				]
+			},
+			{
+				category: "Community",
+				published: "4 days ago",
+				readingTime: "2 min read",
+				title: "Winter community week adds new volunteer opportunities",
+				summary: "Local teams have added food-bank shifts, a winter supply drive, and remote mentoring slots to this season's community calendar.",
+				secondary: "Employees can choose an activity that fits their schedule and register with their site coordinator.",
+				quote: '"A few hours from many people can make a real difference locally."',
+				byline: "Community Partnerships",
+				stats: [{ value: "8", label: "local activities" }, { value: "Dec 20", label: "first volunteer day" }],
+				paragraphs: [
+					"Winter community week brings together volunteer activities organized by teams across our sites. This year's calendar includes food-bank shifts, a winter supply drive, and remote mentoring opportunities.",
+					"Activities are open to employees and do not require previous volunteer experience. Site coordinators can help with accessibility questions and scheduling.",
+					"Browse the community calendar on the employee hub to find an activity near you and reserve a place."
+				]
+			}
+		];
+
+		const progressList = document.getElementById("progress-list");
+		const dialog = document.getElementById("story-dialog");
+		const newsScreen = document.querySelector(".news-screen");
+		const storyContent = document.querySelector(".story-content");
+		const autoAdvanceMs = 8000;
+		let currentStory = 0;
+
+		function renderStory(index) {
+			currentStory = (index + stories.length) % stories.length;
+			const story = stories[currentStory];
+			document.getElementById("category").textContent = story.category;
+			document.getElementById("published").textContent = story.published;
+			document.getElementById("reading-time").textContent = story.readingTime;
+			document.getElementById("story-title").textContent = story.title;
+			document.getElementById("story-summary").textContent = story.summary;
+			document.getElementById("story-secondary").textContent = story.secondary;
+			document.getElementById("story-quote").textContent = story.quote;
+			document.getElementById("quote-byline").textContent = story.byline;
+			document.getElementById("story-count").textContent = `Story ${currentStory + 1} of ${stories.length}`;
+			document.getElementById("story-stats").replaceChildren(...story.stats.map(stat => {
+				const item = document.createElement("div");
+				const value = document.createElement("div");
+				const label = document.createElement("div");
+				value.className = "stat-value";
+				value.textContent = stat.value;
+				label.className = "stat-label";
+				label.textContent = stat.label;
+				item.append(value, label);
+				return item;
+			}));
+			[...progressList.children].forEach((button, buttonIndex) => {
+				button.setAttribute("aria-current", String(buttonIndex === currentStory));
+			});
+			storyContent.classList.remove("is-changing");
+			void storyContent.offsetWidth;
+			storyContent.classList.add("is-changing");
+		}
+
+		stories.forEach((story, index) => {
+			const button = document.createElement("button");
+			button.className = "progress-dot";
+			button.type = "button";
+			button.setAttribute("aria-label", `Show story ${index + 1}: ${story.title}`);
+			button.addEventListener("click", () => renderStory(index));
+			progressList.append(button);
+		});
+
+		function openStory() {
+			const story = stories[currentStory];
+			document.getElementById("dialog-kicker").textContent = story.category;
+			document.getElementById("dialog-title").textContent = story.title;
+			document.getElementById("dialog-meta").textContent = `${story.published} · ${story.readingTime}`;
+			document.getElementById("dialog-body").replaceChildren(...story.paragraphs.map(text => {
+				const paragraph = document.createElement("p");
+				paragraph.textContent = text;
+				return paragraph;
+			}));
+			dialog.classList.add("is-open");
+			newsScreen.classList.add("is-paused");
+			dialog.setAttribute("aria-hidden", "false");
+			document.getElementById("close-button").focus();
+		}
+
+		function closeStory() {
+			dialog.classList.remove("is-open");
+			newsScreen.classList.remove("is-paused");
+			dialog.setAttribute("aria-hidden", "true");
+			document.getElementById("read-button").focus();
+		}
+
+		document.getElementById("read-button").addEventListener("click", openStory);
+		document.getElementById("close-button").addEventListener("click", closeStory);
+		document.getElementById("next-button").addEventListener("click", () => renderStory(currentStory + 1));
+		dialog.addEventListener("click", event => {
+			if (event.target === dialog) closeStory();
+		});
+		document.addEventListener("keydown", event => {
+			if (event.key === "Escape" && dialog.classList.contains("is-open")) closeStory();
+		});
+
+		renderStory(0);
+		window.setInterval(() => {
+			if (!dialog.classList.contains("is-open")) renderStory(currentStory + 1);
+		}, autoAdvanceMs);
+	</script>
+</body>
+</html>

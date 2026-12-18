@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=320, height=250, initial-scale=1.0">
+    <title>Event Preview 320x250</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 320px;
+            height: 250px;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2ff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HEADER ── */
+        .hdr {
+            width: 100%;
+            height: 28px;
+            min-height: 28px;
+            max-height: 28px;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hdr-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── BODY ── */
+        .ev-body {
+            width: 100%;
+            height: 222px; /* 250 - 28 header */
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow: hidden;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: white;
+            border-radius: 7px;
+            border-left: 4px solid #ccc;
+            padding: 7px 10px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            height: 105px;
+            min-height: 105px;
+            max-height: 105px;
+            overflow: hidden;
+        }
+
+        /* Title - full text no cutoff */
+        .c-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1a1a2e;
+            line-height: 1.25;
+            white-space: normal;
+            word-break: break-word;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* Date + Time */
+        .c-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .c-meta span {
+            font-size: 9px;
+            color: #444;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* Venue */
+        .c-venue {
+            font-size: 9px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* Capacity bar */
+        .c-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .c-bar {
+            flex: 1;
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .c-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .c-bar-num {
+            font-size: 8px;
+            color: #999;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Attendees */
+        .c-att {
+            font-size: 8.5px;
+            color: #aaa;
+        }
+
+        /* ── EMPTY ── */
+        .empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+            font-size: 11px;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="hdr">
+        <div class="hdr-title">📍 Events</div>
+    </div>
+
+    <!-- EVENTS BODY -->
+    <div class="ev-body" id="evBody"></div>
+
+<script>
+    const TOP2 = [
+        {
+            title:     "Annual Safety Drills",
+            color:     "#e53935",
+            date:      "Dec 15, 2026",
+            time:      "09:00 AM",
+            venue:     "ECO4 BUM Room",
+            attendees: 120,
+            capacity:  150
+        },
+        {
+            title:     "Product Launch Expo",
+            color:     "#8e24aa",
+            date:      "Dec 10, 2026",
+            time:      "10:00 AM",
+            venue:     "SRR3 Cafe",
+            attendees: 340,
+            capacity:  400
+        }
+    ];
+
+    function render(data) {
+        const body = document.getElementById('evBody');
+
+        if (!data || !data.length) {
+            body.innerHTML = `
+                <div class="empty">
+                    <div style="font-size:26px">📭</div>
+                    <div>No events to display</div>
+                </div>`;
+            return;
+        }
+
+        body.innerHTML = data.map(ev => {
+            const pct = Math.round(ev.attendees / ev.capacity * 100);
+            return `
+            <div class="card" style="border-left-color:${ev.color}">
+
+                <div class="c-title">${ev.title}</div>
+
+                <div class="c-meta">
+                    <span>📅 ${ev.date}</span>
+                    <span>⏰ ${ev.time}</span>
+                </div>
+
+                <div class="c-venue">📍 ${ev.venue}</div>
+
+                <div class="c-bar-row">
+                    <div class="c-bar">
+                        <div class="c-bar-fill"
+                             style="width:${pct}%; background:${ev.color}">
+                        </div>
+                    </div>
+                    <div class="c-bar-num">${ev.attendees}/${ev.capacity}</div>
+                </div>
+
+                <div class="c-att">👥 ${ev.attendees} attending</div>
+
+            </div>`;
+        }).join('');
+    }
+
+    render(TOP2);
+
+    window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'TOP2_UPDATE') {
+            render(e.data.events);
+        }
+    });
+</script>
+</body>
+</html>

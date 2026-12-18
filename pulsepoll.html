@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Pulse Poll | Give &amp; Gather</title>
+	<style>
+		* { box-sizing: border-box; }
+
+		:root {
+			--ink: #252a35;
+			--blue: #4b5fc8;
+			--bar-bg: #edf0ff;
+		}
+
+		html, body {
+			width: 100%;
+			min-height: 100%;
+			margin: 0;
+		}
+
+		body {
+			display: grid;
+			min-height: 100vh;
+			place-items: center;
+			background: #f3f5f7;
+			color: var(--ink);
+			font-family: "Segoe UI", Tahoma, sans-serif;
+		}
+
+		button { font: inherit; }
+
+		.poll {
+			width: min(754px, 100vw);
+			aspect-ratio: 754 / 259;
+			overflow: hidden;
+			padding: 1.35cqw;
+			container-type: inline-size;
+			border-radius: 0 0 16px 16px;
+			background: #fff;
+			box-shadow: 0 5px 16px rgba(32, 45, 70, .09);
+		}
+
+		.eyebrow {
+			display: flex;
+			align-items: center;
+			gap: .9cqw;
+			margin: 0 0 1.25cqw;
+			color: var(--blue);
+			font-size: 2cqw;
+			font-weight: 750;
+			letter-spacing: .045em;
+			line-height: 1.2;
+		}
+
+		.poll-icon {
+			width: 2.2cqw;
+			height: 2.2cqw;
+			flex: none;
+		}
+
+		h1 {
+			margin: 0 0 1.1cqw;
+			color: #242832;
+			font-size: 2.65cqw;
+			font-weight: 700;
+			line-height: 1.15;
+		}
+
+		.choices {
+			display: grid;
+			gap: 1cqw;
+		}
+
+		.choice {
+			position: relative;
+			display: flex;
+			width: 100%;
+			height: 4.8cqw;
+			min-height: 30px;
+			align-items: center;
+			overflow: hidden;
+			padding: 0 5cqw 0 1.6cqw;
+			border: 1px solid #e4e9ef;
+			border-radius: 10px;
+			background: var(--bar-bg);
+			color: var(--ink);
+			cursor: pointer;
+			text-align: left;
+			transition: background-color .18s ease, box-shadow .18s ease;
+		}
+
+		.choice-fill {
+			position: absolute;
+			inset: 1px auto 1px 1px;
+			width: 0;
+			border-radius: 8px 0 0 8px;
+			background: var(--choice-fill);
+			transition: width .45s ease;
+		}
+
+		.choice[data-choice="yes"] { --choice-fill: #aeb9ff; --choice-accent: #4c5dca; }
+		.choice[data-choice="no"] { --choice-fill: #9bdaf5; --choice-accent: #258fba; }
+
+		.choice-text {
+			position: relative;
+			z-index: 1;
+			font-size: 2.15cqw;
+			font-weight: 650;
+			line-height: 1;
+		}
+
+		.choice-check {
+			position: absolute;
+			z-index: 2;
+			right: 1cqw;
+			display: grid;
+			width: 3cqw;
+			aspect-ratio: 1;
+			place-items: center;
+			border-radius: 50%;
+			background: var(--choice-accent, var(--blue));
+			color: #fff;
+			font-size: 1.7cqw;
+			font-weight: 800;
+			line-height: 1;
+			opacity: 0;
+			transform: scale(.75);
+			transition: opacity .18s ease, transform .18s ease;
+		}
+
+		.choice[aria-pressed="true"] .choice-check { opacity: 1; transform: scale(1); }
+		.choice:hover { background-color: #f7fbfe; }
+		.choice:focus-visible { outline: 3px solid var(--choice-accent, var(--blue)); outline-offset: 3px; }
+		.choice[aria-pressed="true"] { box-shadow: inset 4px 0 0 var(--choice-accent, var(--blue)); }
+
+		.poll-note {
+			margin: 1cqw 0 0;
+			color: #777b84;
+			font-size: 1.45cqw;
+			line-height: 1.2;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="poll" aria-labelledby="poll-question">
+		<p class="eyebrow">
+			<svg class="poll-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+				<path d="M3 5h14M3 10h8M3 15h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+			</svg>
+			<span>PULSE POLL · TAP TO VOTE</span>
+		</p>
+		<h1 id="poll-question">Have you registered for Give &amp; Gather?</h1>
+		<div class="choices" role="group" aria-label="Choose your answer">
+			<button class="choice" type="button" data-choice="yes" aria-pressed="false">
+				<span class="choice-fill" aria-hidden="true"></span>
+				<span class="choice-text">Yes · <span class="percentage">50%</span></span>
+				<span class="choice-check" aria-hidden="true">&#10003;</span>
+			</button>
+			<button class="choice" type="button" data-choice="no" aria-pressed="false">
+				<span class="choice-fill" aria-hidden="true"></span>
+				<span class="choice-text">No · <span class="percentage">50%</span></span>
+				<span class="choice-check" aria-hidden="true">&#10003;</span>
+			</button>
+		</div>
+		<p class="poll-note" id="poll-note" aria-live="polite">Sample results · Your vote updates the totals</p>
+	</main>
+
+	<script>
+		const votes = { yes: 50, no: 50 };
+		const selectionResetMs = 10000;
+		let selectedChoice = null;
+		let selectionTimeout = null;
+
+		function renderResults() {
+			const total = votes.yes + votes.no;
+			document.querySelectorAll(".choice").forEach(button => {
+				const choice = button.dataset.choice;
+				const percentage = Math.round(votes[choice] / total * 100);
+				button.querySelector(".percentage").textContent = `${percentage}%`;
+				button.querySelector(".choice-fill").style.width = `${percentage}%`;
+				button.setAttribute("aria-pressed", String(selectedChoice === choice));
+			});
+		}
+
+		document.querySelectorAll(".choice").forEach(button => {
+			button.addEventListener("click", () => {
+				const nextChoice = button.dataset.choice;
+				if (selectedChoice !== nextChoice) {
+					const otherChoice = nextChoice === "yes" ? "no" : "yes";
+					if (votes[otherChoice] > 0) {
+						votes[nextChoice]++;
+						votes[otherChoice]--;
+					}
+					selectedChoice = nextChoice;
+					renderResults();
+				}
+				clearTimeout(selectionTimeout);
+				const note = document.getElementById("poll-note");
+				note.textContent = `Your vote: ${nextChoice === "yes" ? "Yes" : "No"} · Sample results`;
+				selectionTimeout = setTimeout(() => {
+					selectedChoice = null;
+					renderResults();
+					note.textContent = "Sample results · Your vote updates the totals";
+				}, selectionResetMs);
+			});
+		});
+
+		renderResults();
+	</script>
+</body>
+</html>
